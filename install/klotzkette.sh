@@ -873,6 +873,7 @@ run_inner_setup() {
   pct exec "$ct_id" -- env PORT="$APP_PORT" HOST_DNS="$host_dns" \
       APP_TARBALL_URL="$UPSTREAM_TARBALL_URL" CONTENT_URL="$CONTENT_URL" \
       CONTENT_BRANCH="$CONTENT_BRANCH" PLUGIN_ZIPS="$PLUGIN_ZIPS" \
+      INSTALLER_VERSION="${INSTALLER_VERSION}" \
       bash -c 'set -o pipefail; bash /root/setup-inner.sh 2>&1 | tee /var/log/klotzkette-setup.log'
 }
 

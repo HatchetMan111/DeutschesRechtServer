@@ -4,6 +4,8 @@ Lokaler, durchsuchbarer Spiegel der Skill-Sammlung
 [`Klotzkette/claude-fuer-deutsches-recht`](https://github.com/Klotzkette/claude-fuer-deutsches-recht)
 (deutsches Recht für Claude) als One-Click-LXC auf Proxmox VE.
 
+**Projekt-Repository:** [`HatchetMan111/DeutschesRechtServer`](https://github.com/HatchetMan111/DeutschesRechtServer)
+
 Das Upstream-Repository ist **keine Server-App**, sondern eine Sammlung aus 316 Claude-Plugins,
 über 3.200 Skills, 800+ Werkstatt-/Schnellstart-Prompts und Hunderten Übungsakten (Markdown, ZIP, PDF,
 DOCX, XLSX, EML …) samt statischer Download-Seite. Dieses Projekt macht daraus ein eigenständiges
@@ -13,13 +15,13 @@ GitHub-Seiten und ohne Cloud-Zwang.
 ## Installation (auf dem Proxmox-Host als root)
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)"
 ```
 
 Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)" \
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" \
   --id 250 --rootfs 20 --ip 192.168.1.60/24 --gateway 192.168.1.1 --port 8782
 ```
 
@@ -100,13 +102,13 @@ Umgebungsvariablen: `CTID CPU RAM DISK SWAP UNPRIV BRIDGE STATIC_IP GATEWAY STOR
 
 ```bash
 # Update (Code, Frontend, Spiegel, Index; Daten und Port bleiben)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)" --update
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" --update
 
 # Status
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)" --status
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" --status
 
 # Deinstallation (löscht Container inkl. Spiegel; vorher bestätigen)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)" --uninstall
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" --uninstall
 ```
 
 Zusätzlich aktualisiert der Container sich selbst täglich per Timer (`klotzkette-update.service`).
@@ -119,7 +121,7 @@ Zusätzlich aktualisiert der Container sich selbst täglich per Timer (`klotzket
 ├── mirror/               # git clone --depth 1 von Klotzkette/claude-fuer-deutsches-recht
 ├── data/
 │   ├── index.json        # Suchindex: Plugins, Skills, Prompts, Testakten, Docs
-│   ├── plugin-zips/      # 316 Plugin-ZIPs aus alle-plugins-megazip.zip
+│   ├── plugin-zips/      # 314 Plugin-ZIPs aus alle-plugins-megazip.zip
 │   └── cache/testakten/  # gecachte Akten-ZIPs (bei Update geleert)
 ├── venv/                 # FastAPI + Uvicorn
 └── .env.runtime          # KLOTZ_PORT, KLOTZ_MIRROR, KLOTZ_DATA, KLOTZ_PLUGIN_ZIPS …
@@ -134,7 +136,7 @@ Zusätzlich aktualisiert der Container sich selbst täglich per Timer (`klotzket
   (heller Papier-Look, Dark-Mode über `prefers-color-scheme`), hash-basiertes Routing.
 - **Units**: `deploy/klotzkette.service` (User `klotzkette`, `ProtectSystem=full`, `ReadWritePaths`
   nur `data/`), `deploy/klotzkette-update.service` + `.timer` (täglich 04:30 ± 30 min).
-- **Update-Skript** (`scripts/update.sh`): `git fetch/reset` als Dienstuser, Plugin-ZIPs, Index, Restart.
+- **Update-Skript** (`scripts/update.sh`): `git fetch/reset` als Dienstuser (Reset nur bei neuem Commit), Plugin-ZIPs, Index, FTS5-Index bei Bedarf, Restart.
 - **Plugin-ZIP-Spiegel** (`scripts/fetch-plugin-zips.sh`): lädt `alle-plugins-megazip.zip` aus dem
   Latest-Release; ist der Release-Tag schon vorhanden, passiert nichts. Schlägt der Download fehl,
   leitet `/api/plugin-zip/<name>` per 302 auf GitHub weiter.

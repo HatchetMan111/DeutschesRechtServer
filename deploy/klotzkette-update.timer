@@ -1,6 +1,6 @@
 [Unit]
 Description=Klotzkette Portal – tägliche Spiegel-Aktualisierung
-Documentation=https://github.com/HatchetMan111/KlotzkettePortal
+Documentation=https://github.com/HatchetMan111/DeutschesRechtServer
 
 [Timer]
 OnCalendar=*-*-* 04:30:00

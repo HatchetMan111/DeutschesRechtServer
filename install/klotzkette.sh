@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  📚 Klotzkette Portal – Proxmox VE One-Click-Installer
-#  https://github.com/HatchetMan111/KlotzkettePortal
+#  https://github.com/HatchetMan111/DeutschesRechtServer
 #
 #  Erstellt einen unprivilegierten LXC-Container und installiert darin einen
 #  lokalen, durchsuchbaren Spiegel der Skill-Sammlung
@@ -14,7 +14,7 @@
 #    - systemd-Unit: klotzkette (Port 8782)
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)"
 #
 #  Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 #    ... " --id 250 --rootfs 20 --ip 192.168.1.60/24 --gateway 192.168.1.1
@@ -37,14 +37,14 @@ PORT_SET="false"
 PLUGIN_ZIPS="${PLUGIN_ZIPS:-1}"
 ZIPS_SET="false"
 UPSTREAM_OWNER="HatchetMan111"
-UPSTREAM_REPO="KlotzkettePortal"
+UPSTREAM_REPO="DeutschesRechtServer"
 UPSTREAM_BRANCH="main"
 UPSTREAM_TARBALL_URL="${APP_TARBALL_URL:-https://codeload.github.com/${UPSTREAM_OWNER}/${UPSTREAM_REPO}/tar.gz/refs/heads/${UPSTREAM_BRANCH}}"
 CONTENT_URL="https://github.com/Klotzkette/claude-fuer-deutsches-recht.git"
 CONTENT_BRANCH="main"
 
 # shellcheck disable=SC2016  # Absicht: Literal für Ausgabe/Hinweise
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/KlotzkettePortal/main/install/klotzkette.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)"'
 
 # Container-Defaults: System + 3,8-GB-Spiegel + Build + ~100 MB Plugin-ZIPs
 CT_ID="${CTID:-}"

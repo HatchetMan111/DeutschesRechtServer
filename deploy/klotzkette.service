@@ -1,6 +1,6 @@
 [Unit]
 Description=Klotzkette Portal – lokaler Spiegel der Rechts-Skills
-Documentation=https://github.com/HatchetMan111/KlotzkettePortal
+Documentation=https://github.com/HatchetMan111/DeutschesRechtServer
 After=network-online.target
 Wants=network-online.target
 

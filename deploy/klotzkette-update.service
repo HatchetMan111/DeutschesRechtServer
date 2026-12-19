@@ -1,0 +1,10 @@
+[Unit]
+Description=Klotzkette Portal – Spiegel aktualisieren (git pull, Index, Plugin-ZIPs)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/klotzkette/app/scripts/update.sh
+Nice=10
+IOSchedulingClass=idle

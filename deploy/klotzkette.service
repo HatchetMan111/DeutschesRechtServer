@@ -1,0 +1,23 @@
+[Unit]
+Description=Klotzkette Portal – lokaler Spiegel der Rechts-Skills
+Documentation=https://github.com/HatchetMan111/KlotzkettePortal
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=klotzkette
+Group=klotzkette
+WorkingDirectory=/opt/klotzkette
+EnvironmentFile=/opt/klotzkette/.env.runtime
+ExecStart=/opt/klotzkette/venv/bin/uvicorn main:app --app-dir /opt/klotzkette/app/app --host 0.0.0.0 --port ${KLOTZ_PORT}
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/klotzkette/data
+
+[Install]
+WantedBy=multi-user.target

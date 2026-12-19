@@ -720,6 +720,7 @@ if ! id -u "$RUN_USER" &>/dev/null; then
   useradd --system --home-dir "$ROOT" --no-create-home --shell /usr/sbin/nologin "$RUN_USER"
 fi
 mkdir -p "$ROOT" "$DATA_DIR/plugin-zips" "$MIRROR"
+chown "${RUN_USER}:${RUN_USER}" "$DATA_DIR" "$DATA_DIR/plugin-zips" "$MIRROR"
 
 echo ">>> Portal-Quellcode (${APP_TARBALL_URL}) laden ..."
 curl -fSL --retry 3 --retry-delay 3 "$APP_TARBALL_URL" -o /tmp/klotzkette-app.tar.gz
@@ -746,17 +747,18 @@ echo ">>> Repository-Spiegel (Klotzkette/claude-fuer-deutsches-recht, ca. 3,8 GB
 echo "    Mindestens 120 Dateien fehlen/werden geladen – das kann einige Minuten dauern."
 if [[ ! -d "$MIRROR/.git" ]]; then
   rm -rf "$MIRROR"
-  if ! runuser -u "$RUN_USER" -- git clone --depth 1 --single-branch --branch "$CONTENT_BRANCH" \
+  install -d -o "$RUN_USER" -g "$RUN_USER" -m 0755 "$MIRROR"
+  if ! runuser -u "$RUN_USER" -- env HOME="$ROOT" git clone --depth 1 --single-branch --branch "$CONTENT_BRANCH" \
         "$CONTENT_URL" "$MIRROR"; then
     die "git clone des Inhalts-Repositories fehlgeschlagen (Netzwerk/GitHub prüfen)."
   fi
 else
-  if ! runuser -u "$RUN_USER" -- git -C "$MIRROR" fetch --depth 1 origin "$CONTENT_BRANCH"; then
+  if ! runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" fetch --depth 1 origin "$CONTENT_BRANCH"; then
     die "git fetch des Inhalts-Repositories fehlgeschlagen (Netzwerk/GitHub prüfen)."
   fi
-  runuser -u "$RUN_USER" -- git -C "$MIRROR" reset --hard "origin/${CONTENT_BRANCH}" >/dev/null
+  runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" reset --hard "origin/${CONTENT_BRANCH}" >/dev/null
 fi
-MIRROR_COMMIT=$(runuser -u "$RUN_USER" -- git -C "$MIRROR" rev-parse --short HEAD 2>/dev/null || echo "?")
+MIRROR_COMMIT=$(runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" rev-parse --short HEAD 2>/dev/null || echo "?")
 echo "    Spiegel-Stand: ${MIRROR_COMMIT}"
 
 echo ">>> Frontend bauen (npm ci + vite build) ..."

@@ -626,10 +626,28 @@ def create_app(cfg: Config | None = None) -> FastAPI:
             )
         matches.sort(key=lambda m: (priority.get(m["category"], 9), m["path"]))
         truncated = len(matches) > limit
+        # Round-Robin über die Kategorien: Volltexttreffer sollen nicht nur aus
+        # Skills bestehen, wenn dieselbe Stelle in Hunderten Skills zitiert wird.
+        buckets: dict[str, list[dict[str, Any]]] = {}
+        for match in matches:
+            buckets.setdefault(match["category"], []).append(match)
+        order = ["skill", "testakte", "plugin", "prompt", "doc", "other"]
+        selected: list[dict[str, Any]] = []
+        while len(selected) < limit:
+            progressed = False
+            for category in order:
+                bucket = buckets.get(category)
+                if bucket:
+                    selected.append(bucket.pop(0))
+                    progressed = True
+                    if len(selected) >= limit:
+                        break
+            if not progressed:
+                break
         return {
             "query": query,
             "available": True,
-            "matches": matches[:limit],
+            "matches": selected,
             "total_paths": len(matches),
             "truncated": truncated,
             "duration_ms": int((time.monotonic() - started) * 1000),

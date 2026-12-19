@@ -58,6 +58,16 @@ log "Baue Suchindex neu …"
 runuser -u "$RUN_USER" -- env KLOTZ_MIRROR="$MIRROR" KLOTZ_DATA="$DATA" \
   "$VENV/bin/python" "$APP_DIR/app/indexer.py"
 
+# FTS5-Volltextindex nur neu bauen, wenn sich der Spiegel geändert hat,
+# die Datenbank fehlt oder der Builder neuer ist.
+if [[ "$after" != "$before" || ! -s "$DATA/fulltext.db" || "$APP_DIR/app/build_fulltext.py" -nt "$DATA/fulltext.db" ]]; then
+  log "Baue Volltextindex neu (SQLite FTS5) …"
+  runuser -u "$RUN_USER" -- env KLOTZ_MIRROR="$MIRROR" KLOTZ_DATA="$DATA" \
+    "$VENV/bin/python" "$APP_DIR/app/build_fulltext.py"
+else
+  log "Volltextindex ist aktuell."
+fi
+
 # ZIP-Cache der Testakten leeren, damit keine veralteten Archive ausgeliefert werden.
 rm -rf "$DATA/cache/testakten"
 

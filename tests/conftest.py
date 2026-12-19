@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from app.build_fulltext import build as build_fulltext  # noqa: E402
 from app.config import Config  # noqa: E402
 from app.indexer import build_index  # noqa: E402
 
@@ -114,6 +115,7 @@ def mini_repo(tmp_path: Path) -> Path:
     (zips / ".release-tag").write_text("v1.0.0\n", encoding="utf-8")
 
     build_index(repo, tmp_path / "data")
+    build_fulltext(repo, tmp_path / "data")
     return repo
 
 

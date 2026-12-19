@@ -11,6 +11,7 @@ import mimetypes
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import threading
 import time
@@ -59,6 +60,52 @@ def _human_size(size: int) -> str:
             return f"{value:.0f} {unit}" if unit == "B" else f"{value:.1f} {unit}"
         value /= 1024
     return f"{size} B"
+
+
+def fts_token_variants(token: str) -> list[str]:
+    """Schreibvarianten deutscher Suchwörter (Kündigung / kuendigung / kundigung)."""
+    base = token.casefold()
+    variants = {base}
+    for umlaut, digraph in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        if umlaut in base:
+            variants.add(base.replace(umlaut, digraph))
+        if digraph in base:
+            variants.add(base.replace(digraph, umlaut))
+    variants.add(base.replace("ä", "a").replace("ö", "o").replace("ü", "u").replace("ß", "ss"))
+    variants.add(base.replace("ae", "a").replace("oe", "o").replace("ue", "u"))
+    return sorted(v for v in variants if v)
+
+
+def fts_match_query(raw: str) -> str:
+    """Baut aus einer Nutzereingabe eine sichere FTS5-Prefix-Abfrage."""
+    tokens = re.findall(r"[0-9A-Za-zÄÖÜäöüß]+", raw)[:8]
+    groups = []
+    for token in tokens:
+        variants = fts_token_variants(token)
+        groups.append("(" + " OR ".join(f'"{variant}"*' for variant in variants) + ")")
+    return " AND ".join(groups)
+
+
+def select_round_robin(matches: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Mischt Kategorien abwechselnd, Reihenfolge innerhalb der Kategorie bleibt erhalten."""
+    priority = {"skill": 0, "testakte": 1, "plugin": 2, "prompt": 3, "doc": 4}
+    ordered = sorted(matches, key=lambda m: priority.get(m["category"], 9))
+    buckets: dict[str, list[dict[str, Any]]] = {}
+    for match in ordered:
+        buckets.setdefault(match["category"], []).append(match)
+    selected: list[dict[str, Any]] = []
+    while len(selected) < limit:
+        progressed = False
+        for category in ("skill", "testakte", "plugin", "prompt", "doc", "other"):
+            bucket = buckets.get(category)
+            if bucket:
+                selected.append(bucket.pop(0))
+                progressed = True
+                if len(selected) >= limit:
+                    break
+        if not progressed:
+            break
+    return selected
 
 
 class PortalState:
@@ -563,6 +610,60 @@ def create_app(cfg: Config | None = None) -> FastAPI:
             },
         }
 
+    def _fts_fulltext(state: PortalState, query: str, limit: int, started: float) -> dict[str, Any] | None:
+        """Volltextsuche über den vorgebauten SQLite-FTS5-Index (schnell, lastunabhängig)."""
+        db_file = cfg.data / "fulltext.db"
+        if not db_file.is_file():
+            return None
+        match_expr = fts_match_query(query)
+        if not match_expr:
+            return {
+                "query": query, "available": True, "engine": "fts",
+                "matches": [], "total_paths": 0, "truncated": False,
+                "duration_ms": int((time.monotonic() - started) * 1000),
+            }
+        per_category = max(limit, 60)
+        try:
+            uri = "file:" + quote(str(db_file), safe="/") + "?mode=ro&immutable=1"
+            conn = sqlite3.connect(uri, uri=True, timeout=5)
+            try:
+                rows: list[tuple[str, str, str, str]] = []
+                for category in ("skill", "testakte", "plugin", "prompt", "doc", "other"):
+                    cur = conn.execute(
+                        "SELECT path, title, category, snippet(search, 3, '', '', '…', 32) AS snip "
+                        "FROM search WHERE search MATCH ? AND category = ? "
+                        "ORDER BY bm25(search, 10.0, 0.0, 0.0, 1.0) LIMIT ?",
+                        (match_expr, category, per_category),
+                    )
+                    rows.extend(cur.fetchall())
+                total = conn.execute(
+                    "SELECT count(*) FROM search WHERE search MATCH ?", (match_expr,)
+                ).fetchone()[0]
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            return None
+        matches = [
+            {
+                "path": path,
+                "line": 0,
+                "text": re.sub(r"\s+", " ", snip or "").strip(),
+                "category": category,
+                "title": title,
+            }
+            for path, title, category, snip in rows
+        ]
+        selected = select_round_robin(matches, limit)
+        return {
+            "query": query,
+            "available": True,
+            "engine": "fts",
+            "matches": selected,
+            "total_paths": total,
+            "truncated": total > len(selected),
+            "duration_ms": int((time.monotonic() - started) * 1000),
+        }
+
     @app.get("/api/fulltext")
     def fulltext(
         q: str = Query(..., min_length=2, max_length=200),
@@ -570,6 +671,12 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         state.index()
         query = q.strip()
+        started = time.monotonic()
+        result = _fts_fulltext(state, query, limit, started)
+        if result is not None:
+            return result
+
+        # Fallback: ripgrep (nur falls kein FTS-Index gebaut wurde).
         rg = shutil.which("rg")
         if not rg:
             return {"query": query, "available": False, "matches": [], "truncated": False}
@@ -588,7 +695,6 @@ def create_app(cfg: Config | None = None) -> FastAPI:
             "--glob", "!.git/**",
             "--", query, ".",
         ]
-        started = time.monotonic()
         try:
             proc = subprocess.run(
                 cmd, cwd=str(cfg.mirror), capture_output=True, text=True,
@@ -597,7 +703,6 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         except (OSError, subprocess.TimeoutExpired):
             return {"query": query, "available": True, "matches": [], "truncated": False, "timeout": True}
         raw_lines = proc.stdout.splitlines()
-        priority = {"skill": 0, "testakte": 1, "plugin": 2, "prompt": 3, "doc": 4}
         matches: list[dict[str, Any]] = []
         seen: set[str] = set()
         for line in raw_lines:
@@ -624,29 +729,12 @@ def create_app(cfg: Config | None = None) -> FastAPI:
                     "title": title,
                 }
             )
-        matches.sort(key=lambda m: (priority.get(m["category"], 9), m["path"]))
         truncated = len(matches) > limit
-        # Round-Robin über die Kategorien: Volltexttreffer sollen nicht nur aus
-        # Skills bestehen, wenn dieselbe Stelle in Hunderten Skills zitiert wird.
-        buckets: dict[str, list[dict[str, Any]]] = {}
-        for match in matches:
-            buckets.setdefault(match["category"], []).append(match)
-        order = ["skill", "testakte", "plugin", "prompt", "doc", "other"]
-        selected: list[dict[str, Any]] = []
-        while len(selected) < limit:
-            progressed = False
-            for category in order:
-                bucket = buckets.get(category)
-                if bucket:
-                    selected.append(bucket.pop(0))
-                    progressed = True
-                    if len(selected) >= limit:
-                        break
-            if not progressed:
-                break
+        selected = select_round_robin(matches, limit)
         return {
             "query": query,
             "available": True,
+            "engine": "rg",
             "matches": selected,
             "total_paths": len(matches),
             "truncated": truncated,

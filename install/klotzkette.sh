@@ -25,7 +25,7 @@
 set -Eeuo pipefail
 
 # ── Defaults / Metadaten ────────────────────────────────────────────────────
-INSTALLER_VERSION="1.0.0"
+INSTALLER_VERSION="1.1.0"
 APP_NAME="Klotzkette Portal"
 APP_SLUG="klotzkette"
 CT_HOSTNAME_DEFAULT="klotzkette"
@@ -726,7 +726,7 @@ echo ">>> Portal-Quellcode (${APP_TARBALL_URL}) laden ..."
 curl -fSL --retry 3 --retry-delay 3 "$APP_TARBALL_URL" -o /tmp/klotzkette-app.tar.gz
 rm -rf /tmp/klotzkette-src && mkdir -p /tmp/klotzkette-src
 tar -xzf /tmp/klotzkette-app.tar.gz -C /tmp/klotzkette-src --strip-components=1
-for f in app/main.py app/indexer.py app/requirements.txt web/package.json \
+for f in app/main.py app/indexer.py app/build_fulltext.py app/requirements.txt web/package.json \
          deploy/klotzkette.service deploy/klotzkette-update.service deploy/klotzkette-update.timer \
          scripts/update.sh scripts/fetch-plugin-zips.sh; do
   [[ -f "/tmp/klotzkette-src/$f" ]] || die "Unerwartete Repo-Struktur: $f fehlt im Tarball."
@@ -813,6 +813,11 @@ runuser -u "$RUN_USER" -- env KLOTZ_MIRROR="$MIRROR" KLOTZ_DATA="$DATA_DIR" \
   "$VENV/bin/python" "$APP_DIR/app/indexer.py"
 [[ -s "$DATA_DIR/index.json" ]] || die "index.json wurde nicht erzeugt."
 
+echo ">>> Volltextindex bauen (SQLite FTS5) ..."
+runuser -u "$RUN_USER" -- env KLOTZ_MIRROR="$MIRROR" KLOTZ_DATA="$DATA_DIR" \
+  "$VENV/bin/python" "$APP_DIR/app/build_fulltext.py"
+[[ -s "$DATA_DIR/fulltext.db" ]] || die "fulltext.db wurde nicht erzeugt."
+
 echo ">>> systemd-Units installieren ..."
 install -m 0644 "$APP_DIR/deploy/klotzkette.service" /etc/systemd/system/klotzkette.service
 install -m 0644 "$APP_DIR/deploy/klotzkette-update.service" /etc/systemd/system/klotzkette-update.service
@@ -843,7 +848,7 @@ if ! systemctl is-active --quiet klotzkette; then
   die "Dienst klotzkette läuft nicht."
 fi
 {
-  echo "INSTALLER_VERSION=1.0.0"
+  echo "INSTALLER_VERSION=${INSTALLER_VERSION}"
   echo "MIRROR_COMMIT=${MIRROR_COMMIT}"
   echo "PYTHON_VERSION=$(python3 -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')"
   echo "NODE_VERSION=$(node -v 2>/dev/null || echo unbekannt)"
@@ -908,6 +913,12 @@ ${diag}
     ok "Suchindex vorhanden (/opt/klotzkette/data/index.json)"
   else
     die "index.json fehlt im Container."
+  fi
+
+  if pct exec "$ct_id" -- test -s /opt/klotzkette/data/fulltext.db 2>/dev/null; then
+    ok "Volltextindex vorhanden (/opt/klotzkette/data/fulltext.db)"
+  else
+    die "fulltext.db fehlt im Container – Volltextindex-Bau fehlgeschlagen."
   fi
 
   tries=0

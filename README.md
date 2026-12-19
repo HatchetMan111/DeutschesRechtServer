@@ -41,7 +41,8 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Klotzkett
 - **Dokumente** – README, Installationsanleitung, Schnellstart, Skill-Gesamtübersicht, Download-Index,
   Schwerpunkte, Qualitätslabor u. a. als Markdown-Viewer mit umgeschriebenen relativen Links.
 - **Suche** – Katalogsuche (Plugins, Skills, Testakten; umlaut-tolerant: `Kündigung` = `kuendigung`)
-  kombiniert mit **Volltextsuche** über alle Markdown-/Textdateien des Spiegels via `ripgrep`.
+  kombiniert mit **Volltextsuche** über alle Markdown-/Textdateien des Spiegels via SQLite-FTS5
+  (`data/fulltext.db`, umlaut-tolerant, nach Relevanz sortiert; `ripgrep` nur als Fallback).
 - **Kein Login** – bewusst nur für LAN/VPN gedacht (wie die anderen Portale).
 - **Auto-Update** – täglicher Timer (`klotzkette-update.timer`, ca. 04:30 mit Streuung): `git fetch`,
   Index neu bauen, Plugin-ZIPs bei neuem Release aktualisieren, Dienst neu starten.
@@ -67,8 +68,9 @@ Storage automatisch (Thin-Pool zuerst), unprivileged, `onboot=1`, Port **8782**.
    DNS im Container dreifach geprüft (bei Störung Fallback-Nameserver + DHCP-Schutz).
 4. **In-Container-Setup**: Pakete (Python, git, ripgrep, unzip, curl, Node 22 falls nötig), Systemuser
    `klotzkette`, App-Tarball nach `/opt/klotzkette/app`, Python-venv, Klon des Inhaltsspiegels nach
-   `/opt/klotzkette/mirror`, `npm ci && npm run build`, Plugin-ZIP-Spiegel, Suchindex, systemd-Units.
-5. **Verifikation**: Service aktiv, `dist/index.html` und `index.json` vorhanden, HTTP 200 auf
+   `/opt/klotzkette/mirror`, `npm ci && npm run build`, Plugin-ZIP-Spiegel, Suchindex + FTS5-Volltextindex
+  (`data/fulltext.db`), systemd-Units.
+5. **Verifikation**: Service aktiv, `dist/index.html`, `index.json` und `fulltext.db` vorhanden, HTTP 200 auf
    `/health` im Container und vom Host, Auto-Update-Timer aktiv. Fehler zeigen die komplette Kette
    (Exit-Code, Zeile, Befehl, Phase, CTID, `systemctl status`, `journalctl`).
 6. **Zusammenfassung** mit URL, CTID, Ressourcen, Passwort, Update-Kommandos und nächsten Schritten.
@@ -152,7 +154,7 @@ Zusätzlich aktualisiert der Container sich selbst täglich per Timer (`klotzket
 | `GET /api/plugin-zip/{name}` | lokales Plugin-ZIP oder 302 auf GitHub-Release |
 | `GET /api/dir?path=…` | Ordnerliste (Datei-Browser) |
 | `GET /api/search?q=…` | Katalogsuche (umlaut-tolerant, gewichtet) |
-| `GET /api/fulltext?q=…` | Volltextsuche via `ripgrep` (nur `.md`/`.txt`, max. 15 s) |
+| `GET /api/fulltext?q=…` | Volltextsuche via SQLite-FTS5 (`data/fulltext.db`, nur `.md`/`.txt` bis 3 MB); Fallback `ripgrep` |
 
 ## Entwicklung & Tests
 
@@ -172,6 +174,7 @@ cd web && npm ci && npm run build
 
 # Lokaler Lauf gegen einen echten Spiegel
 python3 app/indexer.py --mirror /tmp/klotz-full --data /tmp/klotz-data
+python3 app/build_fulltext.py --mirror /tmp/klotz-full --data /tmp/klotz-data
 KLOTZ_MIRROR=/tmp/klotz-full KLOTZ_DATA=/tmp/klotz-data KLOTZ_WEB_DIST=web/dist \
   python3 -m uvicorn main:app --app-dir app --host 127.0.0.1 --port 8782
 ```
@@ -186,8 +189,9 @@ KLOTZ_MIRROR=/tmp/klotz-full KLOTZ_DATA=/tmp/klotz-data KLOTZ_WEB_DIST=web/dist 
   notfalls den Commit-/Branch-Stand prüfen oder die Datei direkt von GitHub laden.
 - **Kein HTTPS/Login**: Das Portal ist für LAN/VPN gedacht. Für externen Zugriff Reverse-Proxy mit
   TLS/Auth davor setzen.
-- **Volltextsuche**: `ripgrep` durchsucht nur `.md`/`.txt` bis 3 MB; Binärformate (PDF/DOCX) werden
-  nicht indiziert. Katalogsuche funktioniert unabhängig davon.
+- **Volltextsuche**: Der FTS5-Index deckt nur `.md`/`.txt` bis 3 MB ab; Binärformate (PDF/DOCX)
+  werden nicht indiziert. Katalogsuche funktioniert unabhängig davon. Fehlt `fulltext.db`, fällt das
+  Portal automatisch auf `ripgrep` zurück (langsamer, auf belasteten Hosts ggf. mit Timeout).
 - **Rechtliches**: Die gespiegelten Inhalte stammen von Klotzkette (Apache-2.0 OR MIT). Es handelt
   sich um ein Experiment, **keine Rechtsberatung**; Testakten sind KI-generiert. Fristen,
   Rechtsstand und Fundstellen immer anhand der Originale prüfen.

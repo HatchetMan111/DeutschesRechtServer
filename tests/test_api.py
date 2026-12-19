@@ -155,20 +155,61 @@ def test_symlink_escape_rejected(client, config, tmp_path):
 
 
 def test_fulltext_search(client):
-    if shutil.which("rg") is None:
-        pytest.skip("ripgrep nicht installiert")
     result = client.get("/api/fulltext", params={"q": "Kündigung"}).json()
     assert result["available"] is True
+    assert result["engine"] == "fts"
     assert result["matches"]
     first = result["matches"][0]
     assert first["path"] == "alpha-recht/skills/kuendigung-pruefen/SKILL.md"
     assert first["category"] == "skill"
     assert "kuendigung" in first["title"]
+    assert "…" in first["text"] or "Kündigung" in first["text"]
     # Nur Dateien, keine Binärdateien
     assert all(m["path"].endswith((".md", ".txt")) for m in result["matches"])
 
     shorter = client.get("/api/fulltext", params={"q": "Kündigung", "limit": 1}).json()
     assert len(shorter["matches"]) <= 1
+    assert shorter["truncated"] is True
+    assert shorter["total_paths"] >= result["total_paths"] or shorter["total_paths"] > 1
+
+
+def test_fulltext_umlaut_variants(client):
+    for term in ("Kündigung", "Kuendigung", "kuendigung", "kundigung"):
+        result = client.get("/api/fulltext", params={"q": term}).json()
+        assert result["available"] is True, term
+        assert result["total_paths"] > 0, term
+        assert any(m["path"] == "alpha-recht/skills/kuendigung-pruefen/SKILL.md" for m in result["matches"]), term
+
+    # Mehrere Wörter werden als UND verknüpft, Präfixsuche funktioniert.
+    both = client.get("/api/fulltext", params={"q": "Insolvenzanfechtung prüf"}).json()
+    assert both["total_paths"] > 0
+    assert all("beta-recht" in m["path"] or "anfechtung" in m["path"] for m in both["matches"])
+    none = client.get("/api/fulltext", params={"q": "xyzgibtesnicht"}).json()
+    assert none["matches"] == []
+    assert none["total_paths"] == 0
+    # Sonderzeichen dürfen keine FTS-Syntaxfehler auslösen.
+    weird = client.get("/api/fulltext", params={"q": 'Kündigung" OR (NEAR*'}).json()
+    assert weird["available"] is True
+    assert weird["engine"] == "fts"
+
+
+def test_fulltext_categories_round_robin(client):
+    result = client.get("/api/fulltext", params={"q": "Kündigung", "limit": 10}).json()
+    categories = [m["category"] for m in result["matches"]]
+    assert "skill" in categories
+    assert "testakte" in categories
+    assert set(categories) <= {"skill", "testakte", "plugin", "prompt", "doc", "other"}
+
+
+def test_fulltext_rg_fallback(config, client):
+    if shutil.which("rg") is None:
+        pytest.skip("ripgrep nicht installiert")
+    (config.data / "fulltext.db").unlink()
+    result = client.get("/api/fulltext", params={"q": "Kündigung"}).json()
+    assert result["available"] is True
+    assert result["engine"] == "rg"
+    assert result["matches"]
+    assert result["matches"][0]["path"] == "alpha-recht/skills/kuendigung-pruefen/SKILL.md"
 
 
 def test_spa_fallback_and_assets(client):

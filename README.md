@@ -183,8 +183,9 @@ KLOTZ_MIRROR=/tmp/klotz-full KLOTZ_DATA=/tmp/klotz-data KLOTZ_WEB_DIST=web/dist 
 
 - **Disk-Größe**: Der Spiegel ist ~3,8 GB groß (davon ~1,4 GB `.git`), `npm ci` braucht temporär
   Platz. Unter 12 GB wird es eng – Default sind 16 GB (auf Thin-Pools real nur ~6 GB belegt).
-- **Erster Klon dauert**: 64.000 Dateien aus GitHub; je nach Leitung 2–8 Minuten. Das Setup meldet
-  den Fortschritt, der Container bleibt bei Fehlern zur Inspektion stehen.
+- **Erster Klon dauert**: 64.000 Dateien aus GitHub; je nach Leitung und Hostlast 5–15 Minuten.
+  Shell-Fenster (auch im Proxmox-Web-UI) währenddessen geöffnet lassen – das Setup meldet den
+  Fortschritt, der Container bleibt bei Fehlern zur Inspektion stehen.
 - **`raw.githubusercontent.com`-CDN**: Kann nach einem Push kurz hinterherhängen. Für den One-Liner
   notfalls den Commit-/Branch-Stand prüfen oder die Datei direkt von GitHub laden.
 - **Kein HTTPS/Login**: Das Portal ist für LAN/VPN gedacht. Für externen Zugriff Reverse-Proxy mit

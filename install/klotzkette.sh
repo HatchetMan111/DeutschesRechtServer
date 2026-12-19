@@ -796,6 +796,8 @@ if [[ "$PLUGIN_ZIPS" == "1" ]]; then
 else
   echo "    Übersprungen (--skip-zips)."
 fi
+echo "    Hinweis: Shell-Fenster während der Installation geöffnet lassen – der Spiegel-Klon"
+echo "    (64.125 Dateien) kann je nach Leitung und Hostlast 5–15 Minuten dauern."
 
 echo ">>> Laufzeit-Konfiguration schreiben ..."
 cat > "$ROOT/.env.runtime" <<ENVEOF

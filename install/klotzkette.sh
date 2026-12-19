@@ -756,7 +756,14 @@ else
   if ! runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" fetch --depth 1 origin "$CONTENT_BRANCH"; then
     die "git fetch des Inhalts-Repositories fehlgeschlagen (Netzwerk/GitHub prüfen)."
   fi
-  runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" reset --hard "origin/${CONTENT_BRANCH}" >/dev/null
+  LOCAL_REV=$(runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" rev-parse HEAD 2>/dev/null || true)
+  REMOTE_REV=$(runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" rev-parse "origin/${CONTENT_BRANCH}" 2>/dev/null || true)
+  if [[ -z "$REMOTE_REV" || "$LOCAL_REV" != "$REMOTE_REV" ]]; then
+    # Nur bei echtem Update die Arbeitsdateien zurücksetzen (64.000 Dateien, langsam auf Thin-Storage).
+    runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" reset --hard "origin/${CONTENT_BRANCH}" >/dev/null
+  else
+    echo "    Spiegel ist bereits aktuell (${LOCAL_REV:0:9})."
+  fi
 fi
 MIRROR_COMMIT=$(runuser -u "$RUN_USER" -- env HOME="$ROOT" git -C "$MIRROR" rev-parse --short HEAD 2>/dev/null || echo "?")
 echo "    Spiegel-Stand: ${MIRROR_COMMIT}"

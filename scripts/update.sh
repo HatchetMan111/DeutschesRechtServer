@@ -37,8 +37,15 @@ log "Aktualisiere Spiegel (${MIRROR}) …"
 if ! runuser -u "$RUN_USER" -- git -C "$MIRROR" fetch --depth 1 origin "$BRANCH"; then
   fail "git fetch fehlgeschlagen (Netzwerk/GitHub erreichbar?)"
 fi
-runuser -u "$RUN_USER" -- git -C "$MIRROR" reset --hard "origin/${BRANCH}" >/dev/null
-after=$(runuser -u "$RUN_USER" -- git -C "$MIRROR" rev-parse HEAD 2>/dev/null || true)
+remote=$(runuser -u "$RUN_USER" -- git -C "$MIRROR" rev-parse "origin/${BRANCH}" 2>/dev/null || true)
+if [[ -n "$remote" && "$remote" != "$before" ]]; then
+  runuser -u "$RUN_USER" -- git -C "$MIRROR" reset --hard "origin/${BRANCH}" >/dev/null
+  after="$remote"
+  log "Neuer Stand: ${before:0:9} → ${after:0:9}"
+else
+  after="$before"
+  log "Spiegel ist bereits aktuell (${before:0:9})."
+fi
 
 if [[ "${PLUGIN_ZIPS:-1}" == "1" ]]; then
   "$APP_DIR/scripts/fetch-plugin-zips.sh" "$ROOT" "$DATA" "$RUN_USER" || \

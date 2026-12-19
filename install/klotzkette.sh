@@ -8,7 +8,7 @@
 #  Klotzkette/claude-fuer-deutsches-recht (deutsches Recht für Claude):
 #    - FastAPI-Backend + Suchindex: 316 Plugins, 3.200+ Skills, hunderte
 #      Testakten, 800+ Werkstatt-/Schnellstart-Prompts
-#    - React/Vite-Portal: Katalog, Volltextsuche (ripgrep), Markdown-Viewer,
+#    - React/Vite-Portal: Katalog, Volltextsuche (SQLite FTS5), Markdown-Viewer,
 #      Datei- und ZIP-Downloads, Plugin-ZIPs lokal gespiegelt
 #    - Täglicher Auto-Update-Timer (git pull + Neuindexierung)
 #    - systemd-Unit: klotzkette (Port 8782)
@@ -597,7 +597,8 @@ prompt_install_options() {
     ask_text "Gateway" "${CT_GATEWAY:-}" CT_GATEWAY
   fi
 
-  ask_text "Root-Passwort für den Container (leer = generieren)" "" input
+  read -r -s -p "Root-Passwort für den Container (leer = generieren): " input || input=""
+  printf '\n'
   if [[ -n "$input" ]]; then CT_PASSWORD="$input"; fi
 
   if ask_yes_no "Plugin-ZIPs (~103 MB) lokal spiegeln?" "j"; then

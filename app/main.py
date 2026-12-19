@@ -592,7 +592,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         try:
             proc = subprocess.run(
                 cmd, cwd=str(cfg.mirror), capture_output=True, text=True,
-                timeout=15, check=False,
+                timeout=30, check=False,
             )
         except (OSError, subprocess.TimeoutExpired):
             return {"query": query, "available": True, "matches": [], "truncated": False, "timeout": True}

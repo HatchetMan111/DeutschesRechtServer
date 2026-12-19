@@ -744,7 +744,7 @@ fi
 "$VENV/bin/pip" install --quiet -r "$APP_DIR/app/requirements.txt"
 
 echo ">>> Repository-Spiegel (Klotzkette/claude-fuer-deutsches-recht, ca. 3,8 GB) ..."
-echo "    Mindestens 120 Dateien fehlen/werden geladen – das kann einige Minuten dauern."
+echo "    Der Klon lädt ca. 64.000 Dateien – das kann einige Minuten dauern."
 if [[ ! -d "$MIRROR/.git" ]]; then
   rm -rf "$MIRROR"
   install -d -o "$RUN_USER" -g "$RUN_USER" -m 0755 "$MIRROR"

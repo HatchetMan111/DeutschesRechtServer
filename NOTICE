@@ -1,0 +1,22 @@
+DeutschesRecht – Proxmox-LXC-Spiegel
+Copyright (c) 2026 Phil / HatchetMan111
+Portal-Code lizenziert unter der MIT-Lizenz (siehe LICENSE).
+
+Dieses Portal spiegelt Inhalte des Ursprungs-Repositories:
+
+  Klotzkette German Legal Skills
+  Copyright 2026 Klotzkette
+  https://github.com/Klotzkette/claude-fuer-deutsches-recht
+  Lizenziert unter Apache License 2.0 ODER MIT License (SPDX: Apache-2.0 OR MIT).
+
+  Inspiriert von und adaptiert nach Anthropics "claude-for-legal"
+  (https://github.com/anthropics/claude-for-legal),
+  Apache License 2.0, Copyright 2026 Anthropic PBC.
+
+Die Dateien des Ursprungs-Repositories werden bei der Installation in den lokalen
+Spiegel (/opt/klotzkette/mirror) geklont; die dortigen Dateien LICENSE,
+LICENSE-APACHE, LICENSE-MIT und NOTICE bleiben unverändert erhalten.
+
+"Klotzkette" und "Claude" sind Namen/Marken ihrer jeweiligen Inhaber und werden
+hier ausschließlich zur Beschreibung der Herkunft verwendet. Dieses Projekt steht
+in keiner Verbindung zu Klotzkette oder Anthropic.

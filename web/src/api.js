@@ -1,4 +1,4 @@
-// Kleiner API-Client mit Cache für das DeutschesRechtServer-Portal.
+// Kleiner API-Client mit Cache für das DeutschesRecht-Portal.
 
 const cache = new Map();
 

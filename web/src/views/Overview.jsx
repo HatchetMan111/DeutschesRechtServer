@@ -29,7 +29,7 @@ export default function Overview({ overview }) {
     <div className="overview page">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">DeutschesRechtServer · Lokaler Spiegel</p>
+          <p className="eyebrow">DeutschesRecht · Lokaler Spiegel</p>
           <h1>
             Deutsches Recht,
             <br />
@@ -171,6 +171,8 @@ export default function Overview({ overview }) {
                 <a href={overview?.source} target="_blank" rel="noopener noreferrer">
                   Klotzkette/claude-fuer-deutsches-recht
                 </a>
+                <br />
+                <span className="mini-meta">© 2026 Klotzkette · Apache-2.0 OR MIT</span>
               </dd>
             </div>
             <div>

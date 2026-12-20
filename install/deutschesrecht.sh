@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  📚 Klotzkette Portal – Proxmox VE One-Click-Installer
+#  📚 DeutschesRecht – Proxmox VE One-Click-Installer
 #  https://github.com/HatchetMan111/DeutschesRechtServer
+#
+#  Copyright (c) 2026 Phil / HatchetMan111 (Portal-Code, MIT)
+#  Inhalte: Klotzkette German Legal Skills · © 2026 Klotzkette
+#           https://github.com/Klotzkette/claude-fuer-deutsches-recht · Apache-2.0 OR MIT
 #
 #  Erstellt einen unprivilegierten LXC-Container und installiert darin einen
 #  lokalen, durchsuchbaren Spiegel der Skill-Sammlung
-#  Klotzkette/claude-fuer-deutsches-recht (deutsches Recht für Claude):
+#  Klotzkette/claude-fuer-deutsches-recht (deutsches Recht für KI-Assistenten):
 #    - FastAPI-Backend + Suchindex: 316 Plugins, 3.200+ Skills, hunderte
 #      Testakten, 800+ Werkstatt-/Schnellstart-Prompts
 #    - React/Vite-Portal: Katalog, Volltextsuche (SQLite FTS5), Markdown-Viewer,
@@ -14,7 +18,7 @@
 #    - systemd-Unit: klotzkette (Port 8782)
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)"
 #
 #  Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 #    ... " --id 250 --rootfs 20 --ip 192.168.1.60/24 --gateway 192.168.1.1
@@ -26,9 +30,9 @@ set -Eeuo pipefail
 
 # ── Defaults / Metadaten ────────────────────────────────────────────────────
 INSTALLER_VERSION="1.1.0"
-APP_NAME="Klotzkette Portal"
-APP_SLUG="klotzkette"
-CT_HOSTNAME_DEFAULT="klotzkette"
+APP_NAME="DeutschesRecht"
+APP_SLUG="deutschesrecht"
+CT_HOSTNAME_DEFAULT="deutschesrecht"
 SERVICE_NAME="klotzkette"
 INSTALL_DIR="/opt/klotzkette"
 HEALTH_PATH="/health"
@@ -44,11 +48,11 @@ CONTENT_URL="https://github.com/Klotzkette/claude-fuer-deutsches-recht.git"
 CONTENT_BRANCH="main"
 
 # shellcheck disable=SC2016  # Absicht: Literal für Ausgabe/Hinweise
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)"'
 
 # Container-Defaults: System + 3,8-GB-Spiegel + Build + ~100 MB Plugin-ZIPs
 CT_ID="${CTID:-}"
-CT_HOSTNAME="${HOSTNAME_CT:-${CT_HOSTNAME:-klotzkette}}"
+CT_HOSTNAME="${HOSTNAME_CT:-${CT_HOSTNAME:-$CT_HOSTNAME_DEFAULT}}"
 CT_STORAGE="${STORAGE:-}"
 CT_ROOTFS="${DISK:-16}"                  # GB – Spiegel (~3,8 GB) + System + Build
 CT_CORES="${CPU:-2}"
@@ -145,7 +149,10 @@ usage() {
   cat <<EOF
 ${APP_NAME} – Proxmox-VE-Installer (v${INSTALLER_VERSION})
 
-  bash klotzkette.sh [Optionen]
+  Lokaler Spiegel von Klotzkette/claude-fuer-deutsches-recht (Apache-2.0 OR MIT).
+  Inhalte: Klotzkette German Legal Skills · © 2026 Klotzkette
+
+  bash deutschesrecht.sh [Optionen]
 
 Aktion (ohne Angabe = Installation):
   --update             Vorhandene Installation aktualisieren (App, Frontend, Spiegel, Index)
@@ -311,8 +318,15 @@ id_in_use() {
 }
 
 find_ct_id_by_hostname() {
-  pct list 2>/dev/null \
-    | awk -v h="$CT_HOSTNAME" 'NR>1 && $1 ~ /^[0-9]+$/ && $0 ~ ("(^|[[:space:]])" h "([[:space:]]|$)") {print $1; exit}'
+  local id=""
+  id=$(pct list 2>/dev/null \
+    | awk -v h="$CT_HOSTNAME" 'NR>1 && $1 ~ /^[0-9]+$/ && $0 ~ ("(^|[[:space:]])" h "([[:space:]]|$)") {print $1; exit}')
+  # Bestehende Installationen aus der Zeit vor der Umbenennung (Hostname klotzkette) weiter finden.
+  if [[ -z "$id" && "$CT_HOSTNAME" == "$CT_HOSTNAME_DEFAULT" ]]; then
+    id=$(pct list 2>/dev/null \
+      | awk -v h="klotzkette" 'NR>1 && $1 ~ /^[0-9]+$/ && $0 ~ ("(^|[[:space:]])" h "([[:space:]]|$)") {print $1; exit}')
+  fi
+  printf '%s\n' "$id"
 }
 
 find_free_id() {
@@ -618,7 +632,7 @@ create_container() {
     if [[ -n "$CT_GATEWAY" ]]; then ip_opt+=",gw=${CT_GATEWAY}"; fi
   fi
   net="name=eth0,bridge=${CT_BRIDGE},ip=${ip_opt}"
-  desc="${APP_NAME} (${APP_SLUG}) – lokaler Spiegel Klotzkette/deutsches Recht – ${UPSTREAM_OWNER}/${UPSTREAM_REPO}"
+  desc="${APP_NAME} (${APP_SLUG}) – lokaler Spiegel von Klotzkette/claude-fuer-deutsches-recht (Apache-2.0 OR MIT) · © 2026 Klotzkette"
 
   local -a args=(
     "$CT_ID" "$TEMPLATE_VOLID"
@@ -735,7 +749,7 @@ done
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 cp -a /tmp/klotzkette-src/. "$APP_DIR/"
-chmod +x "$APP_DIR/scripts/update.sh" "$APP_DIR/scripts/fetch-plugin-zips.sh" "$APP_DIR/install/klotzkette.sh" 2>/dev/null || true
+chmod +x "$APP_DIR/scripts/update.sh" "$APP_DIR/scripts/fetch-plugin-zips.sh" "$APP_DIR/install/deutschesrecht.sh" 2>/dev/null || true
 
 echo ">>> Python-venv + Abhängigkeiten ..."
 if [[ ! -x "$VENV/bin/python" ]]; then
@@ -974,7 +988,7 @@ ${diag}
 
 # ── Zusammenfassung ────────────────────────────────────────────────────────
 print_summary() {
-  header "📚 Klotzkette Portal ist bereit!"
+  header "📚 DeutschesRecht ist bereit!"
   local ct_ip="" storage_info="" versions="" py_ver="?" node_ver="?" mirror_commit="?" zip_count="0"
   ct_ip=$(get_ct_ip "$CT_ID")
   if [[ -z "$ct_ip" ]]; then ct_ip="<IP-ADRESSE>"; fi
@@ -998,6 +1012,7 @@ print_summary() {
   fi
   echo -e "  ${GN}  🔐 Zugriff:       kein Login (nur LAN/VPN)${CL}"
   echo -e "  ${GN}  📦 Bestand:       lokaler Spiegel, Stand ${mirror_commit} (Klotzkette/claude-fuer-deutsches-recht)${CL}"
+  echo -e "  ${GN}  © Inhalte:        Klotzkette German Legal Skills · © 2026 Klotzkette · Apache-2.0 OR MIT${CL}"
   echo -e "  ${GN}  🧩 Plugin-ZIPs:   ${zip_count} lokal gespiegelt${CL}"
   echo -e "  ${GN}  🐍 Laufzeit:      Python ${py_ver:-?} · Node ${node_ver:-?} (nur Build)${CL}"
   echo -e "  ${GN}  📊 Ressourcen:    ${CT_CORES} vCPU, ${CT_MEMORY} MB RAM, ${CT_ROOTFS} GB Disk (${storage_info})${CL}"
@@ -1022,8 +1037,9 @@ print_summary() {
 
 # ── Install ────────────────────────────────────────────────────────────────
 do_install() {
-  header "📚 Installiere Klotzkette Portal (LXC)"
+  header "📚 Installiere DeutschesRecht (LXC)"
   info "Installer-Version: v${INSTALLER_VERSION}"
+  info "Inhalte: Klotzkette German Legal Skills · © 2026 Klotzkette · Apache-2.0 OR MIT"
   require_root
   require_pct
   validate_args
@@ -1052,7 +1068,7 @@ do_install() {
 
   if [[ -z "$CT_PASSWORD" ]]; then
     CT_PASSWORD=$(openssl rand -base64 12 2>/dev/null | tr -d '/+=' | cut -c1-16 || true)
-    if [[ -z "$CT_PASSWORD" ]]; then CT_PASSWORD="klotzkette-$(date +%s)"; fi
+    if [[ -z "$CT_PASSWORD" ]]; then CT_PASSWORD="deutschesrecht-$(date +%s)"; fi
   fi
 
   if [[ -n "$EXISTING_CT_ID" && "$FORCE_RECREATE" == "true" ]]; then
@@ -1079,7 +1095,7 @@ do_install() {
 # ── Update ─────────────────────────────────────────────────────────────────
 do_update() {
   CURRENT_STAGE="Update"
-  header "🔄 Update Klotzkette Portal"
+  header "🔄 Update DeutschesRecht"
   require_root
   require_pct
   validate_args
@@ -1111,7 +1127,7 @@ do_update() {
 # ── Uninstall ──────────────────────────────────────────────────────────────
 do_uninstall() {
   CURRENT_STAGE="Deinstallation"
-  header "🗑️  Deinstalliere Klotzkette Portal"
+  header "🗑️  Deinstalliere DeutschesRecht"
   require_root
   require_pct
 

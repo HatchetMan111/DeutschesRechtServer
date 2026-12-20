@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  🧪 Klotzkette Portal – Mock-Harness
-#  Testet install/klotzkette.sh End-to-End gegen eine gemockte Proxmox-Umgebung:
+#  Testet install/deutschesrecht.sh End-to-End gegen eine gemockte Proxmox-Umgebung:
 #   - `unshare -rm` mappt den Harness-User auf root (EUID-Prüfung des Scripts)
 #   - pct/qm/pveam/pvesm/pvesh/curl/sleep als Mocks (Fakebin), echte Binaries
 #     per Symlink
@@ -14,10 +14,10 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-INSTALLER="$REPO_ROOT/install/klotzkette.sh"
+INSTALLER="$REPO_ROOT/install/deutschesrecht.sh"
 [[ -f "$INSTALLER" ]] || { echo "✘ Installer fehlt: $INSTALLER"; exit 1; }
 
-WORK_DIR="$(mktemp -d /tmp/klotzkette-harness.XXXXXX)"
+WORK_DIR="$(mktemp -d /tmp/deutschesrecht-harness.XXXXXX)"
 KEEP="${HARNESS_KEEP:-0}"
 cleanup() {
   if [[ "$KEEP" == "1" ]]; then echo "(Behalten: $WORK_DIR)"; else rm -rf "$WORK_DIR"; fi
@@ -100,7 +100,7 @@ case "$cmd" in
   create)
     id="${1:-}"; shift || true
     tmpl="${1:-}"; shift || true
-    hostname="klotzkette"; rootfs=""; onboot=""; unpriv=""; memory=""; cores=""; start=""
+    hostname="deutschesrecht"; rootfs=""; onboot=""; unpriv=""; memory=""; cores=""; start=""
     args=("$@")
     for ((i = 0; i < ${#args[@]}; i++)); do
       case "${args[$i]}" in
@@ -514,7 +514,7 @@ check "Install exit 0" test "$RC" -eq 0
 check_out "CT-ID 200 aus nextid" "Container 200"
 check "Container angelegt" test -f "$STATE/200.create"
 check "Template Debian 12" grep -q "^TEMPLATE=local:vztmpl/debian-12-standard" "$STATE/200.create"
-check "Hostname klotzkette" grep -q "^HOSTNAME=klotzkette" "$STATE/200.create"
+check "Hostname deutschesrecht" grep -q "^HOSTNAME=deutschesrecht" "$STATE/200.create"
 check "2 vCPU" grep -q "^CORES=2" "$STATE/200.create"
 check "2048 MB RAM" grep -q "^MEMORY=2048" "$STATE/200.create"
 check "16 GB Disk auf local-lvm (Thin zuerst)" grep -q "^ROOTFS=local-lvm:16" "$STATE/200.create"
@@ -549,7 +549,7 @@ check_out "Summary zeigt 0 Plugin-ZIPs" "0 lokal gespiegelt"
 
 t "Idempotenz: existierender Container"
 reset_state
-seed_ct 200 klotzkette running
+seed_ct 200 deutschesrecht running
 OUT=$(cd "$CASE_DIR" && env -u CTID -u PORT "${RUN_PREFIX[@]}" --non-interactive 2>&1) || RC=$?
 check "Install bricht ab (RC != 0)" test "${RC:-0}" -ne 0
 check_out "Hinweis auf --update" "--update"
@@ -583,7 +583,7 @@ check_out "DNS-Fallback gemeldet" "DNS-Fallback aktiv"
 t "Update erhält Port und ZIP-Schalter"
 reset_state
 seed_templates
-seed_ct 200 klotzkette running
+seed_ct 200 deutschesrecht running
 cat > "$STATE/200.env" <<ENV
 KLOTZ_PORT=8899
 KLOTZ_MIRROR=/opt/klotzkette/mirror
@@ -600,7 +600,7 @@ check_out "Update-Summary zeigt Port 8899" "http://10.120.5.201:8899"
 
 t "Update setzt expliziten Port"
 reset_state
-seed_ct 200 klotzkette running
+seed_ct 200 deutschesrecht running
 cat > "$STATE/200.env" <<ENV
 KLOTZ_PORT=8899
 KLOTZ_PLUGIN_ZIPS=1
@@ -611,7 +611,7 @@ check "neuer Port 8900" grep -q "PORT=8900" "$STATE/200.setup-env"
 
 t "Status"
 reset_state
-seed_ct 200 klotzkette running
+seed_ct 200 deutschesrecht running
 cat > "$STATE/200.env" <<ENV
 KLOTZ_PORT=8782
 KLOTZ_PLUGIN_ZIPS=1
@@ -626,16 +626,29 @@ check_out "Status zeigt Timer" "klotzkette-update.timer aktiv"
 check_out "Status zeigt Portal-URL" "http://10.120.5.201:8782"
 check_out "Status zeigt Health" "klotzkette-portal"
 
+t "Status mit Legacy-Hostname klotzkette"
+reset_state
+seed_ct 200 klotzkette running
+cat > "$STATE/200.env" <<ENV
+KLOTZ_PORT=8782
+KLOTZ_PLUGIN_ZIPS=1
+ENV
+touch "$STATE/200.service-active" "$STATE/200.timer-active"
+echo 316 > "$STATE/200.zips"
+run_installer "$CASE_DIR" --status --non-interactive
+check "Legacy-Status exit 0" test "$RC" -eq 0
+check_out "Legacy-Status findet CT 200" "Container:  200"
+
 t "Status bei gestopptem Container"
 reset_state
-seed_ct 200 klotzkette stopped
+seed_ct 200 deutschesrecht stopped
 run_installer "$CASE_DIR" --status --non-interactive
 check "Status exit 0" test "$RC" -eq 0
 check_out "Hinweis gestoppt" "nicht gestartet"
 
 t "Uninstall ohne Bestätigung vs. --yes"
 reset_state
-seed_ct 200 klotzkette running
+seed_ct 200 deutschesrecht running
 run_installer "$CASE_DIR" --uninstall
 check "ohne --yes: Abbruch (RC != 0)" test "$RC" -ne 0
 check_out "Meldung keine Bestätigung" "Keine Bestätigung erhalten"
@@ -647,7 +660,7 @@ check "CT gelöscht" grep -q "^200$" "$STATE/destroyed.log"
 t "Force-Recreate"
 reset_state
 seed_templates
-seed_ct 200 klotzkette running
+seed_ct 200 deutschesrecht running
 run_installer "$CASE_DIR" --non-interactive --force
 check "Force exit 0" test "$RC" -eq 0
 check "alter CT gelöscht" grep -q "^200$" "$STATE/destroyed.log"

@@ -1,4 +1,4 @@
-# DeutschesRechtServer – Klotzkette-Portal für Proxmox LXC
+# DeutschesRecht – KI-Spiegel für deutsches Recht (Proxmox LXC)
 
 Lokaler, durchsuchbarer Spiegel der Skill-Sammlung
 [`Klotzkette/claude-fuer-deutsches-recht`](https://github.com/Klotzkette/claude-fuer-deutsches-recht)
@@ -15,13 +15,13 @@ GitHub-Seiten und ohne Cloud-Zwang.
 ## Installation (auf dem Proxmox-Host als root)
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)"
 ```
 
 Mit Optionen (direkt hinter dem schließenden Anführungszeichen):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" \
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)" \
   --id 250 --rootfs 20 --ip 192.168.1.60/24 --gateway 192.168.1.1 --port 8782
 ```
 
@@ -58,7 +58,7 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Deutsches
 | Knapp | 2 | 2048 MB | 12 GB | funktioniert, wenig Puffer für Updates/Logs |
 | Komfortabel | 4 | 4096 MB | 20 GB | schnellerer npm-Build, mehr Reserve |
 
-Defaults: CT-ID = nächste freie ID (`pvesh nextid`), Hostname `klotzkette`, Bridge `vmbr0`, DHCP,
+Defaults: CT-ID = nächste freie ID (`pvesh nextid`), Hostname `deutschesrecht`, Bridge `vmbr0`, DHCP,
 Storage automatisch (Thin-Pool zuerst), unprivileged, `onboot=1`, Port **8782**.
 
 ## Ablauf nach dem Einfügen des One-Liners
@@ -103,13 +103,13 @@ Umgebungsvariablen: `CTID CPU RAM DISK SWAP UNPRIV BRIDGE STATIC_IP GATEWAY STOR
 
 ```bash
 # Update (Code, Frontend, Spiegel, Index; Daten und Port bleiben)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" --update
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)" --update
 
 # Status
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" --status
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)" --status
 
 # Deinstallation (löscht Container inkl. Spiegel; vorher bestätigen)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/klotzkette.sh)" --uninstall
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DeutschesRechtServer/main/install/deutschesrecht.sh)" --uninstall
 ```
 
 Zusätzlich aktualisiert der Container sich selbst täglich per Timer (`klotzkette-update.service`).
@@ -166,8 +166,8 @@ Zusätzlich aktualisiert der Container sich selbst täglich per Timer (`klotzket
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests/
 
 # Shell-Prüfungen
-bash -n install/klotzkette.sh scripts/update.sh scripts/fetch-plugin-zips.sh
-shellcheck -S warning install/klotzkette.sh scripts/update.sh scripts/fetch-plugin-zips.sh
+bash -n install/deutschesrecht.sh scripts/update.sh scripts/fetch-plugin-zips.sh
+shellcheck -S warning install/deutschesrecht.sh scripts/update.sh scripts/fetch-plugin-zips.sh
 
 # Mock-Harness (gemockte Proxmox-Umgebung, unshare -rm)
 bash harness/run.sh
@@ -206,11 +206,21 @@ Vor der Installation auf einem produktiven Proxmox-Host ein Backup/Snapshot der 
 und der bestehenden Container anlegen. Das Portal läuft unprivilegiert, als eigener Systemuser,
 ohne Schreibzugriff auf den Spiegel und ohne Login – Port 8782 nur im LAN/VPN erreichbar halten.
 
-## Name, Herkunft & Lizenz
+## Name, Herkunft & Copyright
 
-Portal-Code: MIT (siehe [LICENSE](LICENSE)). Gespiegelte Inhalte: **Apache-2.0 OR MIT**, Copyright 2026
-Klotzkette; die Lizenz- und NOTICE-Vermerke im Spiegel (`mirror/LICENSE*`, `mirror/NOTICE`) bleiben erhalten.
-Das Portal kann unter eigenem Namen betrieben werden, solange die Herkunft (Klotzkette/claude-fuer-deutsches-recht)
-genannt und der Name „Klotzkette" nicht als eigenes Markenzeichen verwendet oder eine Verbindung zu Klotzkette/Anthropic
-suggeriert wird (vgl. Apache-2.0 § 6). „Claude" ist eine Marke von Anthropic; die Portaltexte sind deshalb neutral
-für KI-Assistenten formuliert.
+**Portal-Code:** Copyright (c) 2026 Phil / HatchetMan111 · MIT (siehe [LICENSE](LICENSE)).
+
+**Gespiegelte Inhalte** (werden bei der Installation aus dem Ursprungs-Repository geladen und sind nicht Teil
+dieses Repositories):
+
+- **Klotzkette German Legal Skills** · **Copyright 2026 Klotzkette** ·
+  [`Klotzkette/claude-fuer-deutsches-recht`](https://github.com/Klotzkette/claude-fuer-deutsches-recht) ·
+  lizenziert unter **Apache-2.0 OR MIT**.
+- Inspiriert von und adaptiert nach Anthropics `claude-for-legal`
+  ([Quelle](https://github.com/anthropics/claude-for-legal)), Apache License 2.0, Copyright 2026 Anthropic PBC.
+
+Die vollständigen Lizenz- und NOTICE-Dateien des Ursprungsrepos bleiben im lokalen Spiegel unter
+`mirror/LICENSE`, `mirror/LICENSE-APACHE`, `mirror/LICENSE-MIT` und `mirror/NOTICE` erhalten; siehe auch
+[NOTICE](NOTICE) in diesem Repository. Bei Weitergabe oder eigenem Betrieb müssen diese Copyright-, Lizenz- und
+Herkunftsvermerke beibehalten werden. Der Name „Klotzkette" wird ausschließlich zur Beschreibung der Herkunft
+verwendet (keine Markenlizenz, vgl. Apache-2.0 § 6; keine Verbindung zu Klotzkette oder Anthropic).

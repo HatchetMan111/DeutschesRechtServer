@@ -33,7 +33,7 @@ export default function Plugins({ route }) {
           <p className="eyebrow">Katalog</p>
           <h1>Plugins</h1>
           <p className="page-lead">
-            Installierbare Fachpakete für Claude Code und Claude Cowork – von AGB-Recht bis Zwangsvollstreckung.
+            Fachpakete mit Skills, Prompts und Plugin-ZIP – für Claude Code/Cowork oder als Markdown für jede KI. Von AGB-Recht bis Zwangsvollstreckung.
             Jedes Plugin enthält Skills, Referenzen und eigenständige Prompts.
           </p>
         </div>

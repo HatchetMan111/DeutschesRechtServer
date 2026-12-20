@@ -1,4 +1,4 @@
-// Kleiner API-Client mit Cache für das Klotzkette-Portal.
+// Kleiner API-Client mit Cache für das DeutschesRechtServer-Portal.
 
 const cache = new Map();
 

@@ -1,12 +1,12 @@
-# Klotzkette Portal – Proxmox LXC
+# DeutschesRechtServer – Klotzkette-Portal für Proxmox LXC
 
 Lokaler, durchsuchbarer Spiegel der Skill-Sammlung
 [`Klotzkette/claude-fuer-deutsches-recht`](https://github.com/Klotzkette/claude-fuer-deutsches-recht)
-(deutsches Recht für Claude) als One-Click-LXC auf Proxmox VE.
+(deutsches Recht für KI-Assistenten) als One-Click-LXC auf Proxmox VE.
 
 **Projekt-Repository:** [`HatchetMan111/DeutschesRechtServer`](https://github.com/HatchetMan111/DeutschesRechtServer)
 
-Das Upstream-Repository ist **keine Server-App**, sondern eine Sammlung aus 316 Claude-Plugins,
+Das Upstream-Repository ist **keine Server-App**, sondern eine Sammlung aus 316 KI-Skills/Plugins,
 über 3.200 Skills, 800+ Werkstatt-/Schnellstart-Prompts und Hunderten Übungsakten (Markdown, ZIP, PDF,
 DOCX, XLSX, EML …) samt statischer Download-Seite. Dieses Projekt macht daraus ein eigenständiges
 Intranet-Portal: Volltextsuche, Katalog, Markdown-Viewer und Direktdownloads – unabhängig von
@@ -33,7 +33,8 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/Deutsches
 ## Was das Portal kann
 
 - **Übersicht** – Bestandszahlen (Plugins, Skills, Prompts, Testakten), Stand/Commit des Spiegels,
-  Claude-Code-Befehle mit Kopierknopf, Schnelleinstiege und rechtlicher Hinweis.
+  Installationsbefehle für Claude Code mit Kopierknopf (die Skills selbst sind reine Markdown-Dateien
+  und funktionieren mit jeder leistungsfähigen KI), Schnelleinstiege und rechtlicher Hinweis.
 - **Plugins** – Katalog aller Fachpakete mit Beschreibung, Version und Skill-Zahl. Plugin-Seite mit
   Skills (filterbar), Prompt-Dateien (Werkstatt/Schnellstart/Hauptproblem als MD/TXT), zugeordneten
   Testakten, **Plugin-ZIP** (lokal gespiegelt) und Ordner-Browser für Referenzen/Werkzeuge.
@@ -205,6 +206,11 @@ Vor der Installation auf einem produktiven Proxmox-Host ein Backup/Snapshot der 
 und der bestehenden Container anlegen. Das Portal läuft unprivilegiert, als eigener Systemuser,
 ohne Schreibzugriff auf den Spiegel und ohne Login – Port 8782 nur im LAN/VPN erreichbar halten.
 
-## Lizenz
+## Name, Herkunft & Lizenz
 
-Portal-Code: MIT (siehe [LICENSE](LICENSE)). Gespiegelte Inhalte: siehe Upstream-Repository.
+Portal-Code: MIT (siehe [LICENSE](LICENSE)). Gespiegelte Inhalte: **Apache-2.0 OR MIT**, Copyright 2026
+Klotzkette; die Lizenz- und NOTICE-Vermerke im Spiegel (`mirror/LICENSE*`, `mirror/NOTICE`) bleiben erhalten.
+Das Portal kann unter eigenem Namen betrieben werden, solange die Herkunft (Klotzkette/claude-fuer-deutsches-recht)
+genannt und der Name „Klotzkette" nicht als eigenes Markenzeichen verwendet oder eine Verbindung zu Klotzkette/Anthropic
+suggeriert wird (vgl. Apache-2.0 § 6). „Claude" ist eine Marke von Anthropic; die Portaltexte sind deshalb neutral
+für KI-Assistenten formuliert.

@@ -26,17 +26,17 @@ export default function Overview({ overview }) {
   ];
 
   return (
-    <div className="overview">
+    <div className="overview page">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">Klotzkette · Lokaler Spiegel</p>
+          <p className="eyebrow">DeutschesRechtServer · Lokaler Spiegel</p>
           <h1>
             Deutsches Recht,
             <br />
             <em>durchsuchbar.</em>
           </h1>
           <p className="lead">
-            Der lokale Spiegel der Klotzkette-Skill-Sammlung: {formatNumber(counts.plugins)} Plugins,{" "}
+            Der lokale Spiegel der Klotzkette-Skill-Sammlung für KI-Assistenten: {formatNumber(counts.plugins)} Plugins,{" "}
             {formatNumber(counts.skills)} Skills und {formatNumber(counts.testakten)} Übungsakten – durchsuchbar,
             sofort herunterladbar und unabhängig von externen Download-Seiten.
           </p>
@@ -62,8 +62,8 @@ export default function Overview({ overview }) {
         <aside className="hero-seal" aria-hidden="true">
           <div className="seal-inner">
             <ScalesIcon width={62} height={62} strokeWidth={1.2} />
-            <span className="seal-stand">{overview?.stand || "Klotzkette"}</span>
-            <span className="seal-sub">Rechts-Skills für Claude</span>
+            <span className="seal-stand">{overview?.stand || "Deutsches Recht"}</span>
+            <span className="seal-sub">Rechts-Skills für KI</span>
           </div>
         </aside>
       </section>
@@ -88,7 +88,7 @@ export default function Overview({ overview }) {
             <a className="quick-card" href="#/plugins">
               <span className="quick-icon"><DownloadIcon width={20} height={20} /></span>
               <strong>Plugins</strong>
-              <span>Fachpakete für Claude Code und Cowork – mit Skills, Prompts und Plugin-ZIP.</span>
+              <span>Fachpakete für KI-Assistenten – mit Skills, Prompts und Plugin-ZIP.</span>
               <span className="quick-link">Alle {formatNumber(counts.plugins)} Plugins <ArrowRightIcon width={14} height={14} /></span>
             </a>
             <a className="quick-card" href="#/skills">
@@ -108,8 +108,8 @@ export default function Overview({ overview }) {
 
         <section className="panel">
           <div className="panel-head">
-            <h2>In Claude Code einbinden</h2>
-            <p>Den Marketplace einmal hinzufügen, dann ein Fachpaket installieren. Die Befehle laufen in Claude Code.</p>
+            <h2>In KI-Assistenten einbinden</h2>
+            <p>Die Skills sind reine Markdown-Dateien und funktionieren mit jeder leistungsfähigen KI. Für Claude Code und Cowork gibt es zusätzlich Plugin-Komfort:</p>
           </div>
           <div className="code-lines">
             {CODE_LINES.map((line) => (
@@ -120,8 +120,10 @@ export default function Overview({ overview }) {
             ))}
           </div>
           <p className="panel-note">
-            Für Claude Cowork die installierbare <code>&lt;plugin&gt;.zip</code> auf der jeweiligen Plugin-Seite laden und
-            dort hochladen. Werkstatt- und Schnellstart-Prompts sind eigenständige Dateien für den direkten Chat – ohne Installation.
+            <strong>Claude Code:</strong> Marketplace hinzufügen und Fachpaket installieren (Befehle oben).{" "}
+            <strong>Claude Cowork:</strong> das <code>&lt;plugin&gt;.zip</code> auf der Plugin-Seite laden und hochladen.{" "}
+            <strong>Jede andere KI</strong> (ChatGPT, Gemini, Copilot, lokale Modelle …): Werkstatt- oder
+            Schnellstart-Prompt als Markdown herunterladen und mit den Unterlagen in den Chat geben – ganz ohne Installation.
           </p>
           {overview?.plugin_zips?.available ? (
             <p className="panel-meta">

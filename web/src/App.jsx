@@ -113,11 +113,11 @@ export default function App() {
     <div className="app">
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand" href="#/" aria-label="Klotzkette Portal – zur Übersicht">
+          <a className="brand" href="#/" aria-label="DeutschesRechtServer – zur Übersicht">
             <span className="brand-seal" aria-hidden="true">§</span>
             <span className="brand-text">
-              <strong>Klotzkette</strong>
-              <span>Deutsches Recht für Claude</span>
+              <strong>DeutschesRechtServer</strong>
+              <span>Deutsches Recht für KI</span>
             </span>
           </a>
 
@@ -158,7 +158,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-inner">
           <div>
-            <strong>Klotzkette-Portal</strong> · lokaler Spiegel von{" "}
+            <strong>DeutschesRechtServer</strong> · lokaler Spiegel von{" "}
             <a href="https://github.com/Klotzkette/claude-fuer-deutsches-recht" target="_blank" rel="noopener noreferrer">
               Klotzkette/claude-fuer-deutsches-recht <ExternalIcon width={12} height={12} />
             </a>
@@ -169,8 +169,9 @@ export default function App() {
             {overview?.repo?.commit_date ? <span>Stand {formatDate(overview.repo.commit_date)}</span> : null}
           </div>
           <p className="footer-note">
-            Keine Rechtsberatung. Experimentelle Sammlung; Testakten sind KI-generiert. Fristen, Rechtsstand und
-            Fundstellen stets anhand der Originale prüfen.
+            Inhalte: Klotzkette/claude-fuer-deutsches-recht, lizenziert unter Apache-2.0 OR MIT. Keine Rechtsberatung.
+            Experimentelle Sammlung; Testakten sind KI-generiert. Fristen, Rechtsstand und Fundstellen stets anhand der
+            Originale prüfen.
           </p>
         </div>
       </footer>

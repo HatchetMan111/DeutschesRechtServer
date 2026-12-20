@@ -1,4 +1,4 @@
-"""Klotzkette-Portal – FastAPI-Backend.
+"""DeutschesRecht – FastAPI-Backend.
 
 Stellt einen lokalen, durchsuchbaren Spiegel der Skill-Sammlung
 Klotzkette/claude-fuer-deutsches-recht bereit: Katalog, Volltextsuche,
@@ -298,7 +298,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     cfg = cfg or Config.from_env()
     state = PortalState(cfg)
     app = FastAPI(
-        title="Klotzkette Portal",
+        title="DeutschesRecht",
         description="Lokaler Spiegel der Klotzkette-Skill-Sammlung für deutsches Recht",
         version="1.0.0",
         docs_url="/api/docs",
@@ -760,8 +760,8 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         if index_html.is_file():
             return FileResponse(index_html)
         return HTMLResponse(
-            "<!doctype html><meta charset='utf-8'><title>Klotzkette-Portal</title>"
-            "<h1>Klotzkette-Portal</h1><p>Das Frontend wurde noch nicht gebaut.</p>",
+            "<!doctype html><meta charset='utf-8'><title>DeutschesRecht</title>"
+            "<h1>DeutschesRecht</h1><p>Das Frontend wurde noch nicht gebaut.</p>",
             status_code=200,
         )
 

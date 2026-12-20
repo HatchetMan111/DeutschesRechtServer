@@ -666,7 +666,7 @@ write_inner_script() {
   cat > "$TMP_DIR/setup-inner.sh" <<'INNEREOF'
 #!/usr/bin/env bash
 # =============================================================================
-# Klotzkette Portal – In-Container-Setup (idempotent, safe für Update & Re-Run)
+# DeutschesRecht – In-Container-Setup (idempotent, safe für Update & Re-Run)
 # Variablen via env: PORT, HOST_DNS, APP_TARBALL_URL, CONTENT_URL, CONTENT_BRANCH, PLUGIN_ZIPS
 # =============================================================================
 set -Eeuo pipefail
@@ -726,7 +726,7 @@ echo "    node: $(node -v 2>/dev/null || echo unbekannt)  npm: $(npm -v 2>/dev/n
 
 echo ">>> DNS festschreiben (DHCP-DNS ggf. unzuverlässig) ..."
 mkdir -p /etc/dhcp/dhclient-enter-hooks.d
-printf '# Klotzkette Portal: resolv.conf nicht von DHCP überschreiben lassen\nmake_resolv_conf() { :; }\n' \
+printf '# DeutschesRecht: resolv.conf nicht von DHCP überschreiben lassen\nmake_resolv_conf() { :; }\n' \
   > /etc/dhcp/dhclient-enter-hooks.d/no-dns
 printf 'domain home.arpa\nsearch home.arpa\nnameserver %s\nnameserver 1.1.1.1\nnameserver 8.8.8.8\nnameserver 9.9.9.9\n' "${HOST_DNS}" > /etc/resolv.conf
 
@@ -881,7 +881,7 @@ INNEREOF
 run_inner_setup() {
   CURRENT_STAGE="App-Installation"
   local ct_id="$1" host_dns=""
-  header "⚙️  Installiere Klotzkette Portal im Container ${ct_id}"
+  header "⚙️  Installiere DeutschesRecht im Container ${ct_id}"
   host_dns=$(grep -h '^nameserver' /etc/resolv.conf 2>/dev/null \
              | awk '{print $2}' | grep -v '^127\.' | head -n1 || true)
   if [[ -z "$host_dns" ]]; then host_dns="1.1.1.1"; fi
@@ -1171,7 +1171,7 @@ do_uninstall() {
 # ── Status ─────────────────────────────────────────────────────────────────
 do_status() {
   CURRENT_STAGE="Status"
-  header "📊 Status Klotzkette Portal"
+  header "📊 Status DeutschesRecht"
   info "Installer-Version: v${INSTALLER_VERSION}"
   require_root
   require_pct

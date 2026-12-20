@@ -1,4 +1,4 @@
-"""Konfiguration des Klotzkette-Portals."""
+"""Konfiguration des DeutschesRechts."""
 from __future__ import annotations
 
 import os

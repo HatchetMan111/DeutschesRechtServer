@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut den Suchindex für das Klotzkette-Portal aus dem lokalen Repository-Spiegel.
+"""Baut den Suchindex für das DeutschesRecht aus dem lokalen Repository-Spiegel.
 
 Der Indexer liest ausschließlich Dateien aus dem Spiegel (git clone von
 Klotzkette/claude-fuer-deutsches-recht) und schreibt eine kompakte JSON-Datei
@@ -405,7 +405,7 @@ def build_index(mirror: Path, data_dir: Path) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Klotzkette-Portal: Suchindex bauen")
+    parser = argparse.ArgumentParser(description="DeutschesRecht: Suchindex bauen")
     parser.add_argument(
         "--mirror",
         default=os.environ.get("KLOTZ_MIRROR", "/opt/klotzkette/mirror"),

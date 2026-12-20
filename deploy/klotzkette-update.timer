@@ -1,5 +1,5 @@
 [Unit]
-Description=Klotzkette Portal – tägliche Spiegel-Aktualisierung
+Description=DeutschesRecht – tägliche Spiegel-Aktualisierung
 Documentation=https://github.com/HatchetMan111/DeutschesRechtServer
 
 [Timer]

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Klotzkette Portal – Spiegel aktualisieren (läuft als root via systemd-Timer)
+#  DeutschesRecht – Spiegel aktualisieren (läuft als root via systemd-Timer)
 #  1. git fetch/reset im lokalen Repository-Spiegel
 #  2. Plugin-ZIPs aktualisieren (nur wenn neues Release)
 #  3. Suchindex neu bauen

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Klotzkette Portal – Plugin-ZIPs aus dem GitHub-Release lokal spiegeln
+#  DeutschesRecht – Plugin-ZIPs aus dem GitHub-Release lokal spiegeln
 #  Lädt alle-plugins-megazip.zip (~103 MB) und legt die Einzel-ZIPs unter
 #  <data>/plugin-zips/ ab. Ist der Release-Stand schon vorhanden, passiert nichts.
 #  Aufruf: fetch-plugin-zips.sh [ROOT=/opt/klotzkette] [DATA=$ROOT/data] [USER=klotzkette]

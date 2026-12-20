@@ -1,4 +1,4 @@
-"""API-Tests des Klotzkette-Portals gegen den Mini-Spiegel."""
+"""API-Tests des DeutschesRechts gegen den Mini-Spiegel."""
 from __future__ import annotations
 
 import shutil

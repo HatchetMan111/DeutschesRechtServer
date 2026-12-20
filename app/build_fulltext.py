@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut den SQLite-FTS5-Volltextindex (data/fulltext.db) für das Klotzkette-Portal.
+"""Baut den SQLite-FTS5-Volltextindex (data/fulltext.db) für das DeutschesRecht.
 
 Ersetzt die langsame ripgrep-Suche zur Laufzeit durch einen vorgebauten Index.
 Aufruf:
@@ -178,7 +178,7 @@ def build(mirror: Path, data: Path) -> dict:
 
 def main() -> int:
     cfg = Config.from_env()
-    parser = argparse.ArgumentParser(description="Baut den FTS5-Volltextindex des Klotzkette-Portals.")
+    parser = argparse.ArgumentParser(description="Baut den FTS5-Volltextindex des DeutschesRechts.")
     parser.add_argument("--mirror", type=Path, default=cfg.mirror)
     parser.add_argument("--data", type=Path, default=cfg.data)
     args = parser.parse_args()

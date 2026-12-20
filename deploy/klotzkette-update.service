@@ -1,5 +1,5 @@
 [Unit]
-Description=Klotzkette Portal – Spiegel aktualisieren (git pull, Index, Plugin-ZIPs)
+Description=DeutschesRecht – Spiegel aktualisieren (git pull, Index, Plugin-ZIPs)
 After=network-online.target
 Wants=network-online.target
 

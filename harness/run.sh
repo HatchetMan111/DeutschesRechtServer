@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  🧪 Klotzkette Portal – Mock-Harness
+#  🧪 DeutschesRecht – Mock-Harness
 #  Testet install/deutschesrecht.sh End-to-End gegen eine gemockte Proxmox-Umgebung:
 #   - `unshare -rm` mappt den Harness-User auf root (EUID-Prüfung des Scripts)
 #   - pct/qm/pveam/pvesm/pvesh/curl/sleep als Mocks (Fakebin), echte Binaries

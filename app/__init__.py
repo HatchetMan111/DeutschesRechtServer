@@ -1,1 +1,1 @@
-"""Klotzkette-Portal Backend-Paket."""
+"""DeutschesRecht Backend-Paket."""
